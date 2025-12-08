@@ -125,6 +125,8 @@ namespace crudOperation.Services
 
                 return new
                 {
+                    Id=loginUser.Id,
+                    orgId=loginUser.OrgId,
                     Token = jwtToken,
                     RefreshToken = refreshToken,
                     Role = roleName

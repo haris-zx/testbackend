@@ -15,9 +15,7 @@ namespace future.Models
 
         public int OrgId { get; set; }
 
-        //[ForeignKey("OrgId")]  
-        //public Organization Organization { get; set; }
-
+        
         // JWT tokens
         public string Token { get; set; }
         public string RefreshToken { get; set; }
@@ -34,12 +32,5 @@ namespace future.Models
         Admin = 2
     }
 
-    // Organization model
-    //public class Organization
-    //{
-    //    public int Id { get; set; }
-    //    public string Name { get; set; }
-
-      
-    //}
+    
 }

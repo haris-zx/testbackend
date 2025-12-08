@@ -12,6 +12,8 @@ namespace future.data
         }
 
         public DbSet<User> Users { get; set; }
+
+        public DbSet<TaskItem> TaskItems { get; set; }
             
     }
 
