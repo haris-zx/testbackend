@@ -1,4 +1,6 @@
-﻿using crudOperation.Interface;
+﻿using System.Security.Claims;
+using crudOperation.Interface;
+using crudOperation.Services;
 using future.data;
 using future.Dto;
 using Microsoft.AspNetCore.Identity.Data;
@@ -44,5 +46,15 @@ namespace future.Controllers
             var userLogin = _service.LoginRequest(login);
             return Ok(userLogin);
         }
+
+        [HttpPost("refresh")]
+        public IActionResult Refresh([FromBody] TokenRequest request)
+        {
+            var result = _service.Refresh(request.RefreshToken);
+            return Ok(result);
+        }
+
+
+       
     }
 }

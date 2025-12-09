@@ -16,11 +16,12 @@ namespace future.Models
         public int OrgId { get; set; }
 
         
-        // JWT tokens
+        
         public string Token { get; set; }
         public string RefreshToken { get; set; }
 
-        // Timestamp
+        public DateTime? RefreshTokenExpiry { get; set; }
+
         public DateTime CreatedAt { get; set; }
     }
 

@@ -71,7 +71,7 @@ namespace crudOperation.Services
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(15),
+                expires: DateTime.UtcNow.AddMinutes(3),
                 signingCredentials: signIn
             );
 
@@ -79,7 +79,7 @@ namespace crudOperation.Services
 
             // Generate refresh token
             addUser.RefreshToken = GenerateRefreshToken();
-
+            addUser.RefreshTokenExpiry = DateTime.UtcNow.AddMinutes(3);
             _context.Users.Add(addUser);
             _context.SaveChanges();
 
@@ -98,7 +98,7 @@ namespace crudOperation.Services
 
             if (check)
             {
-                string roleName = loginUser.Role.ToString();  
+                string roleName = loginUser.Role.ToString();
                 var claims = new[]
                 {
             new Claim(JwtRegisteredClaimNames.Sub, _configuration["Jwt:Subject"]),
@@ -121,14 +121,16 @@ namespace crudOperation.Services
 
                 var refreshToken = GenerateRefreshToken();
                 loginUser.RefreshToken = refreshToken;
+                loginUser.RefreshTokenExpiry = DateTime.UtcNow.AddMinutes(15);
                 _context.SaveChanges();
 
                 return new
                 {
-                    Id=loginUser.Id,
-                    orgId=loginUser.OrgId,
+                    Id = loginUser.Id,
+                    orgId = loginUser.OrgId,
                     Token = jwtToken,
                     RefreshToken = refreshToken,
+                    Expiration = DateTime.UtcNow.AddMinutes(15),
                     Role = roleName
                 };
             }
@@ -139,5 +141,56 @@ namespace crudOperation.Services
         }
 
 
+        public object Refresh(string refreshToken)
+        {
+            var user = _context.Users.SingleOrDefault(x => x.RefreshToken == refreshToken);
+
+            if (user == null)
+                throw new Exception("Invalid refresh token");
+
+            if (user.RefreshTokenExpiry <= DateTime.UtcNow)
+                throw new Exception("Refresh token expired. Please login again.");
+
+            string roleName = user.Role.ToString();
+
+            var claims = new[]
+            {
+                new Claim("Id", user.Id.ToString()),
+                new Claim("Email", user.Email),
+                new Claim(ClaimTypes.Role, roleName)
+            };
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(15),
+                signingCredentials: creds);
+
+
+            var jwtToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+            var newRefreshToken = GenerateRefreshToken();
+            user.RefreshToken = newRefreshToken;
+            user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(7);
+            _context.SaveChanges();
+
+
+            return new
+            {
+                Id = user.Id,
+                orgId = user.OrgId,
+                Token = jwtToken,
+                Expiration = DateTime.UtcNow.AddMinutes(15),
+                RefreshToken = refreshToken,
+                Role = roleName
+            };
+
+        }
     }
-}
+
+
+        }

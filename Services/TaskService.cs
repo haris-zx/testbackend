@@ -38,12 +38,12 @@ namespace future.Services
                 Priority = task.Priority,
                 Tags = task.Tags,
                 DueDate = task.DueDate,
-                
+
             };
 
         }
 
-        public List<TaskItem> GetAll(int? status = null, int? priority = null, string? search="")
+        public List<TaskItem> GetAll(int? status = null, int? priority = null, string? search = "")
         {
             var query = _context.TaskItems.AsQueryable();
 
@@ -53,7 +53,7 @@ namespace future.Services
             if (priority.HasValue)
                 query = query.Where(t => (int)t.Priority == priority.Value);
 
-            
+
 
             if (!string.IsNullOrEmpty(search))
                 query = query.Where(t => t.Title.Contains(search));
@@ -61,7 +61,7 @@ namespace future.Services
             return query.OrderByDescending(t => t.CreatedAt).ToList();
         }
 
-        public List<TaskItem> GetManagerTasks(int orgId, int? status=null, int? priority = null, string? search = "")
+        public List<TaskItem> GetManagerTasks(int orgId, int? status = null, int? priority = null, string? search = "")
         {
             var query = _context.TaskItems.AsQueryable();
 
@@ -83,7 +83,41 @@ namespace future.Services
         {
             return _context.TaskItems
                  .Where(t => t.OwnerId == id)
-        .ToList();        }
+        .ToList();
+        }
 
+    
+
+
+    public List<TaskItem> BulkUpdate(int userId, string role, List<BulkTaskUpdateDto> updates)
+        {
+            var ids = updates.Select(u => u.Id).ToList();
+
+            IQueryable<TaskItem> query = _context.TaskItems.Where(t => ids.Contains(t.Id));
+
+            if (role != "Admin")
+            {
+                query = query.Where(t => t.OwnerId == userId);
+            }
+
+            var tasks = query.ToList();
+
+            foreach (var task in tasks)
+            {
+                var update = updates.First(u => u.Id == task.Id);
+
+                if (update.Status.HasValue)
+                    task.Status = (Models.TaskStatus)update.Status.Value;
+
+                if (update.Priority.HasValue)
+                    task.Priority = (TaskPriority)update.Priority.Value;
+
+                task.UpdatedAt = DateTime.UtcNow;
+            }
+
+            _context.SaveChanges();
+            return tasks;
+        }
+        
     }
 }

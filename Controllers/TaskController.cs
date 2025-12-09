@@ -1,4 +1,5 @@
-﻿using future.Dto;
+﻿using System.Security.Claims;
+using future.Dto;
 using future.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -44,7 +45,7 @@ namespace future.Controllers
 
 
         [HttpGet("{id}")]
-        public IActionResult GetTaskById(int id)
+        public IActionResult GetTaskByOwnerId(int id)
         {
             var task = _taskService.GetById(id);
 
@@ -53,5 +54,20 @@ namespace future.Controllers
 
             return Ok(task);
         }
+
+        [HttpPut("bulk")]
+        public IActionResult BulkUpdate([FromBody] List<BulkTaskUpdateDto> updates,int userId)
+        {
+            if (updates == null || updates.Count == 0)
+                return BadRequest("No tasks provided for update.");
+
+            //int userId = int.Parse(User.FindFirst("Id")!.Value);
+            string role = User.FindFirst(ClaimTypes.Role)!.Value;
+
+            var updated = _taskService.BulkUpdate(userId, role, updates);
+
+            return Ok(updated);
+        }
+
     }
 }

@@ -12,6 +12,7 @@ namespace crudOperation.Interface
 
         public object  LoginRequest(LoginRequestDto login);
 
+       public object  Refresh(string refreshToken);
         public string GenerateRefreshToken();
     }
 }

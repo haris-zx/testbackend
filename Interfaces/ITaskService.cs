@@ -14,6 +14,10 @@ namespace future.Interfaces
         List<TaskItem> GetById(int id);
 
 
+        List<TaskItem> BulkUpdate(int userId, string role, List<BulkTaskUpdateDto> updates);
+
+
+
 
     }
 }
